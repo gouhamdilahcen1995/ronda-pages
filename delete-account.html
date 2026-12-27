@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>حذف الحساب | Delete account — الروندا (Ronda)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 14px 10px; background: #FBEFCF; color: #5C3A0E; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; line-height: 1.75; }
+  main { max-width: 560px; margin: 0 auto 24px; padding: 22px; background: #FFFDF3; border: 2px solid #C98F2E; border-radius: 14px; }
+  h1 { margin: 0 0 6px; color: #A92418; font-size: 1.4rem; line-height: 1.5; }
+  h2 { margin: 22px 0 4px; color: #A92418; font-size: 1.1rem; }
+  ul { margin: 4px 0 14px; padding-inline-start: 22px; }
+  label { display: block; margin-top: 12px; font-weight: 700; }
+  input { width: 100%; min-height: 48px; margin-top: 4px; padding: 8px 12px; border: 2px solid #C98F2E; border-radius: 10px; background: #fff; color: inherit; font: inherit; }
+  input:focus-visible, button:focus-visible { outline: 3px solid #17707C; outline-offset: 2px; }
+  button { width: 100%; min-height: 50px; margin-top: 18px; border: 2px solid #7D150C; border-radius: 12px; background: #A92418; color: #fff; font: inherit; font-weight: 800; cursor: pointer; }
+  button:disabled { opacity: .6; }
+  #msg { margin-top: 14px; padding: 10px 12px; border-radius: 10px; font-weight: 700; }
+  #msg:empty { display: none; }
+  #msg.err { background: #FDE9E2; color: #8F1C11; }
+  #msg.ok { background: #E3F4E4; color: #1E6B33; }
+  .en { direction: ltr; text-align: left; border-top: 1px solid #EBD39A; margin-top: 24px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>حذف حساب الروندا</h1>
+  <p>هاد الصفحة كتحذف حسابك فلعبة <b>الروندا</b> ديال المطور <b>GOUHAMDI</b>، بلا ما تحتاج اللعبة تكون فالتليفون.</p>
+  <b>غادي يتحذف نهائياً من السيرفر:</b>
+  <ul><li>اسم المستخدم والمعرّف وكلمة المرور</li><li>المستوى والإحصائيات والعملات والمشتريات</li><li>نقاط الترتيب</li><li>قائمة الأصدقاء والدعوات</li></ul>
+
+  <form id="f">
+    <label for="u">اسم المستخدم — Username</label>
+    <input id="u" autocomplete="username" maxlength="18" required>
+    <label for="p">كلمة المرور — Password</label>
+    <input id="p" type="password" autocomplete="current-password" maxlength="64" required>
+    <button id="b">حذف الحساب نهائياً — Delete permanently</button>
+    <div id="msg" role="status"></div>
+  </form>
+
+  <h2>نسيتي كلمة المرور أو كنتي كتلعب كضيف؟</h2>
+  <p>صيفط لينا اسم المستخدم ديالك على الإيميل الموجود فصفحة اللعبة على Google Play، وغادي نحذفو الحساب.</p>
+
+  <section class="en">
+    <h2>Delete your الروندا (Ronda) account</h2>
+    <p>Enter your username and password above to permanently delete your <b>الروندا (Ronda)</b> account (developer: <b>GOUHAMDI</b>). Your username, player ID, password, progress, statistics, coins, purchases, leaderboard points, friends list and invitations are removed from our server immediately. The copy on your phone is removed when you delete the account inside the game or uninstall it.</p>
+    <p>Forgot your password, or played as a guest? Send your username to the email address shown on our Google Play page and we will delete it.</p>
+  </section>
+</main>
+<script>
+(function () {
+  var API = 'https://eowpaakygxvgznpewpjr.supabase.co/rest/v1/rpc/delete_player_account';
+  var KEY = 'sb_publishable_zcU0oNj1E7ejjMtubTOwUA_rgnEwaM3';
+  var $ = function (id) { return document.getElementById(id); };
+  function say(cls, t) { $('msg').className = cls; $('msg').textContent = t; }
+  $('f').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!confirm('واش متأكد؟ الحساب ما يمكنش يرجع.\nAre you sure? This cannot be undone.')) return;
+    $('b').disabled = true;
+    say('', '');
+    fetch(API, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: KEY },
+      body: JSON.stringify({ p_username: $('u').value.trim(), p_password: $('p').value })
+    }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); }).then(function (d) {
+      if (d && d.ok) { $('f').reset(); say('ok', 'تم حذف الحساب. — Your account has been deleted.'); }
+      else if (d && d.error === 'locked') say('err', 'محاولات بزاف. تسنى 10 دقايق وعاود. — Too many attempts. Wait 10 minutes and try again.');
+      else say('err', 'اسم المستخدم أو كلمة المرور غير صحيحة. — Wrong username or password.');
+    }).catch(function () {
+      say('err', 'وقع خطأ، ما تحذف والو. عاود من بعد. — Something went wrong, nothing was deleted. Please try again.');
+    }).then(function () { $('b').disabled = false; });
+  });
+})();
+</script>
+</body>
+</html>
